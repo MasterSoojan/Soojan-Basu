@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { ArrowUpRight, Check, Copy, Download, Printer } from "lucide-react";
 import { profile } from "../content/portfolio";
+import { useRecursionHref } from "../hooks/useRecursionHref";
+import { BentoPanel } from "./BentoPanel";
 
 /**
- * Call-to-action contact panel with direct email mailto links,
- * one-click clipboard copy button, resume download, and interactive badge.
+ * Call-to-action contact panel with direct email links, one-click clipboard
+ * copy button, resume download, and accessible live feedback.
  */
 export function Contact() {
   const [copied, setCopied] = useState(false);
@@ -23,16 +26,18 @@ export function Contact() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      // In case of blocked clipboard permissions, direct mailto link is always accessible
+      // Direct mailto link remains accessible if clipboard permissions are blocked.
     }
   }
 
   return (
-    <section
+    <BentoPanel
+      as="section"
       id="contact"
       tabIndex={-1}
-      className="panel contact-card"
+      className="contact-card"
       aria-labelledby="contact-title"
+      reticles
     >
       <p className="eyebrow">06 / Let's connect</p>
       <h2 id="contact-title">
@@ -41,17 +46,21 @@ export function Contact() {
         <span>worth building?</span>
       </h2>
       <p>
-        I'm looking for software engineering and developer opportunities where I
-        can put my foundations into practice.
+        I'm looking for software engineering and AI engineering opportunities
+        where I can put my foundations into practice.
       </p>
+
       <div className="actions">
         <a className="button primary" href={`mailto:${profile.email}`}>
-          Start a conversation ↗
+          <span>Start a conversation</span>
+          <ArrowUpRight size={16} aria-hidden="true" />
         </a>
         <a className="button secondary" href={profile.resume} download>
-          Download resume ↓
+          <Download size={16} aria-hidden="true" />
+          <span>Download resume</span>
         </a>
       </div>
+
       <div className="email-pill">
         <a
           className="email-pill-link"
@@ -65,67 +74,65 @@ export function Contact() {
           className={`email-pill-copy ${copied ? "is-copied" : ""}`}
           onClick={handleCopy}
           title={copied ? "Copied to clipboard!" : "Copy email address"}
-          aria-label={copied ? "Email address copied to clipboard" : "Copy email address"}
+          aria-label={
+            copied
+              ? "Email address copied to clipboard"
+              : "Copy email address"
+          }
         >
           {copied ? (
-            <svg
-              className="copy-icon"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+            <Check size={15} aria-hidden="true" />
           ) : (
-            <svg
-              className="copy-icon"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
+            <Copy size={15} aria-hidden="true" />
           )}
         </button>
       </div>
+
       <div className="sr-only" aria-live="polite">
         {copied ? "Email address copied to clipboard" : ""}
       </div>
-    </section>
+    </BentoPanel>
   );
 }
 
 /**
- * Global site footer with copyright, location info, external profiles,
- * and keyboard-accessible scroll-to-top anchor.
+ * Global site footer with copyright, location, external profiles,
+ * print-to-resume trigger, and scroll-to-top anchor.
  */
 export function SiteFooter() {
+  const recursionHref = useRecursionHref();
   return (
     <footer className="site-footer">
       <p>
         © {new Date().getFullYear()} {profile.name}{" "}
         <span>· {profile.location}</span>
       </p>
-      <div>
+      <div className="site-footer-links">
         <a href={profile.github} target="_blank" rel="noreferrer">
           GitHub ↗
+        </a>
+        <a
+          href={recursionHref}
+          title="Portfolio website (Recursion demo)"
+          aria-label="Portfolio link (Recursion demonstration)"
+        >
+          Portfolio ↗
         </a>
         <a href={profile.linkedin} target="_blank" rel="noreferrer">
           LinkedIn ↗
         </a>
+        <button
+          type="button"
+          className="footer-print-btn"
+          onClick={() => window.print()}
+        >
+          <Printer
+            size={13}
+            style={{ display: "inline", verticalAlign: "-2px", marginRight: "4px" }}
+            aria-hidden="true"
+          />
+          Print Resume
+        </button>
         <a href="#home">Back to top ↑</a>
       </div>
     </footer>

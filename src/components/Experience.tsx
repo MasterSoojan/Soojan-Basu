@@ -1,27 +1,62 @@
-import { experience } from "../content/portfolio";
+import { Cpu, ArrowUpRight } from "lucide-react";
+import { experience, experienceOverview } from "../content/portfolio";
+import { highlightDomainMap } from "../content/labs";
+import type { DomainFocus, LabId } from "../content/labs";
+import { BentoPanel } from "./BentoPanel";
 import { SectionHeading } from "./SectionHeading";
 
+type ExperienceProps = {
+  activeDomain?: DomainFocus;
+  onOpenLab?: (labId: LabId) => void;
+};
+
 /**
- * Professional experience section rendering categorized deliverable cards
- * with technology tags, falling back to a bulleted list if highlights are absent.
+ * Professional experience timeline rendering company context, role metadata,
+ * domain-filterable deliverable cards, and an interactive AI pipeline launcher.
  */
-export function Experience() {
+export function Experience({
+  activeDomain = "all",
+  onOpenLab,
+}: ExperienceProps) {
   return (
     <section id="experience" tabIndex={-1} aria-label="Professional experience">
       <SectionHeading
         number="01 / Experience"
         title="Practical work. Thoughtful engineering."
-        description="Two internships with the AI Product team at Humanize Business Solutions."
+        description={experienceOverview.description}
       />
-      <div className="experience-list">
+
+      <BentoPanel className="experience-company-note">
+        <div className="experience-company-copy">
+          <span className="eyebrow">{experienceOverview.companyName}</span>
+          <p>{experienceOverview.companySummary}</p>
+        </div>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => onOpenLab?.("ai-product")}
+        >
+          <Cpu size={15} aria-hidden="true" />
+          <span>Inspect AI Pipeline Lab</span>
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </button>
+      </BentoPanel>
+
+      <div className="experience-timeline">
         {experience.map((item) => (
-          <article className="panel experience-card" key={item.id}>
+          <BentoPanel
+            as="article"
+            className="experience-card"
+            key={item.id}
+            reticles
+          >
             <div className="experience-meta">
               <span className="badge-pill">{item.dates}</span>
               <h3>{item.role}</h3>
               <p className="experience-company">{item.company}</p>
               <p className="experience-mode muted">{item.mode}</p>
             </div>
+
             <div className="experience-content">
               <div className="experience-header">
                 <h4>{item.title}</h4>
@@ -35,29 +70,46 @@ export function Experience() {
                   className="experience-highlights"
                   aria-label="Key deliverables and architecture"
                 >
-                  {item.highlights.map((highlight) => (
-                    <div className="highlight-card" key={highlight.title}>
-                      <div className="highlight-top">
-                        <span className="highlight-badge">
-                          {highlight.category}
-                        </span>
-                        <h5 className="highlight-title">{highlight.title}</h5>
-                      </div>
-                      <p className="highlight-desc">{highlight.description}</p>
-                      {highlight.tags && highlight.tags.length > 0 && (
-                        <div
-                          className="highlight-tags"
-                          aria-label="Component tools"
-                        >
-                          {highlight.tags.map((tag) => (
-                            <span className="highlight-tag" key={tag}>
-                              {tag}
-                            </span>
-                          ))}
+                  {item.highlights.map((highlight) => {
+                    const domains = highlightDomainMap[highlight.title] ?? [];
+                    const matchesFocus =
+                      activeDomain === "all" || domains.includes(activeDomain);
+                    const stateClass =
+                      activeDomain === "all"
+                        ? ""
+                        : matchesFocus
+                          ? " is-emphasized"
+                          : " is-dimmed";
+
+                    return (
+                      <div
+                        className={`highlight-card${stateClass}`}
+                        key={highlight.title}
+                      >
+                        <div className="highlight-top">
+                          <span className="highlight-badge">
+                            {highlight.category}
+                          </span>
+                          <h5 className="highlight-title">{highlight.title}</h5>
                         </div>
-                      )}
-                    </div>
-                  ))}
+                        <p className="highlight-desc">
+                          {highlight.description}
+                        </p>
+                        {highlight.tags && highlight.tags.length > 0 && (
+                          <div
+                            className="highlight-tags"
+                            aria-label="Component tools"
+                          >
+                            {highlight.tags.map((tag) => (
+                              <span className="highlight-tag" key={tag}>
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
                 <ul className="detail-list">
@@ -76,7 +128,7 @@ export function Experience() {
                 </ul>
               </div>
             </div>
-          </article>
+          </BentoPanel>
         ))}
       </div>
     </section>

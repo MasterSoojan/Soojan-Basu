@@ -29,7 +29,7 @@ export const profile: Profile = {
   github: "https://github.com/MasterSoojan",
   linkedin: "https://www.linkedin.com/in/soojan-basu-b75572291/",
   resume: "/Soojan_Basu_Resume.pdf",
-  avatarUrl: "",
+  avatarUrl: "/Soojan_Basu.jpg",
   introduction:
     "BCA student with AI Product internship experience building Python-based LLM automation and report-generation workflows, alongside full-stack web and embedded-systems projects. Interested in software engineering, backend development, and AI applications; comfortable working across application logic, databases, and deployment configuration.",
 };
@@ -54,6 +54,20 @@ export type ExperienceItem = {
   points: string[];
   highlights?: ExperienceHighlight[];
   tags: string[];
+};
+
+export type ExperienceOverview = {
+  description: string;
+  companyName: string;
+  companySummary: string;
+};
+
+export const experienceOverview: ExperienceOverview = {
+  description:
+    "Two internships with the AI Product team at Humanize Business Solutions.",
+  companyName: "About Humanize Business Solutions",
+  companySummary:
+    "Humanize Business Solutions is an AI product company focused on enterprise application transformation and automation. Its flagship platform, humanAIze, uses agentic AI to streamline software design, development, migration, and support. The company helps enterprises accelerate digital transformation across SAP, Salesforce, and ServiceNow ecosystems.",
 };
 
 export const experience: ExperienceItem[] = [
@@ -281,6 +295,7 @@ export const skills: SkillGroup[] = [
       "asyncio",
       "Structured outputs",
       "Prompt engineering",
+      "Prompt-injection awareness",
     ],
   },
   {
@@ -328,6 +343,19 @@ export const skills: SkillGroup[] = [
   },
 ];
 
+/** Secondary school board credential entry. */
+export type SchoolCredential = {
+  level: string;
+  score: string;
+  year: string;
+};
+
+/** Secondary schooling history. */
+export type Schooling = {
+  institution: string;
+  records: SchoolCredential[];
+};
+
 /** Degree, university, and academic coursework details. */
 export type Education = {
   degree: string;
@@ -337,6 +365,7 @@ export type Education = {
   graduation: string;
   cgpa: string;
   coursework: string;
+  schooling: Schooling;
 };
 
 export const education: Education = {
@@ -345,9 +374,16 @@ export const education: Education = {
   institution: "RCC Institute of Information Technology, Kolkata",
   graduationYear,
   graduation: `Expected June ${graduationYear}`,
-  cgpa: "7.85",
+  cgpa: "7.91",
   coursework:
     "Data structures and algorithms, object-oriented programming, operating systems, computer networks, computer architecture, RDBMS, machine learning, database normalization, transaction management, UNIX/shell programming, and JDBC.",
+  schooling: {
+    institution: "Delhi Public School Newtown, Kolkata",
+    records: [
+      { level: "Class XII (ISC)", score: "82%", year: "2023" },
+      { level: "Class X (ICSE)", score: "85%", year: "2021" },
+    ],
+  },
 };
 
 /** Hackathon and competitive achievements. */

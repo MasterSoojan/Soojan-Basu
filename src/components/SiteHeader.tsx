@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Search, Sun, Moon } from "lucide-react";
 import { profile } from "../content/portfolio";
-import { useTheme } from "../hooks/useTheme";
 
 const links = [
   ["experience", "Experience"],
@@ -10,13 +10,24 @@ const links = [
   ["contact", "Contact"],
 ] as const;
 
+type SiteHeaderProps = {
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
+  onOpenCommandPalette?: () => void;
+};
+
 /**
- * Sticky command-bar header with accessible skip focus,
- * keyboard-trapped mobile drawer (Escape to close), and theme toggle.
+ * Floating precision command dock with active section indicator,
+ * global Cmd/Ctrl+K palette trigger, keyboard-accessible mobile drawer,
+ * and dark/light theme toggle.
  */
-export function SiteHeader() {
+export function SiteHeader({
+  theme,
+  onToggleTheme,
+  onOpenCommandPalette,
+}: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const [activeId, setActiveId] = useState<string>("");
   const navigation = useRef<HTMLElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
 
@@ -24,10 +35,35 @@ export function SiteHeader() {
     if (open) navigation.current?.querySelector("a")?.focus();
   }, [open]);
 
+  useEffect(() => {
+    const sections = links
+      .map(([id]) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0 || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.4] },
+    );
+
+    for (const section of sections) observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   function visitSection(id: string) {
     setOpen(false);
     document.getElementById(id)?.focus({ preventScroll: true });
   }
+
   return (
     <header
       className="site-header"
@@ -45,9 +81,14 @@ export function SiteHeader() {
           onClick={() => visitSection("home")}
           aria-label={`${profile.initials}. — ${profile.name}, home`}
         >
-          {profile.initials}
-          <span>.</span>
+          <span className="wordmark-dot" aria-hidden="true" />
+          <span>
+            {profile.initials}
+            <span className="wordmark-accent">.</span>
+          </span>
+          <span className="wordmark-meta">LAB // 2027</span>
         </a>
+
         <nav
           id="main-nav"
           ref={navigation}
@@ -55,64 +96,44 @@ export function SiteHeader() {
           aria-label="Main navigation"
         >
           {links.map(([id, label]) => (
-            <a href={`#${id}`} key={id} onClick={() => visitSection(id)}>
+            <a
+              href={`#${id}`}
+              key={id}
+              className={activeId === id ? "is-active" : undefined}
+              onClick={() => visitSection(id)}
+            >
               {label}
             </a>
           ))}
         </nav>
+
         <div className="header-actions">
-          {/*
-           * Theme Mode Toggle Button
-           * Icon-only circular button matching the email copy interaction.
-           * Invariant dimensions prevent header width shifting during theme transitions.
-           */}
+          <button
+            type="button"
+            className="cmd-trigger"
+            onClick={onOpenCommandPalette}
+            aria-label="Open command palette"
+            title="Open command palette (Ctrl+K or Cmd+K)"
+          >
+            <Search size={14} aria-hidden="true" />
+            <span className="cmd-trigger-label">Command</span>
+            <kbd className="cmd-kbd">⌘K</kbd>
+          </button>
+
           <button
             type="button"
             className="theme-toggle"
-            onClick={toggleTheme}
+            onClick={onToggleTheme}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           >
             {theme === "dark" ? (
-              <svg
-                className="theme-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-              </svg>
+              <Sun size={16} aria-hidden="true" />
             ) : (
-              <svg
-                className="theme-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
+              <Moon size={16} aria-hidden="true" />
             )}
           </button>
+
           <button
             id="menu-toggle"
             ref={menu}

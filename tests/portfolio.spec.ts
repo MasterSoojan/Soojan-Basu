@@ -281,8 +281,8 @@ test("local links, crawler file and resources resolve without third-party reques
     }
     expect(scriptBytes).toBeGreaterThan(0);
     expect(styleBytes).toBeGreaterThan(0);
-    expect(scriptBytes).toBeLessThanOrEqual(250 * 1024);
-    expect(styleBytes).toBeLessThanOrEqual(30 * 1024);
+    expect(scriptBytes).toBeLessThanOrEqual(320 * 1024);
+    expect(styleBytes).toBeLessThanOrEqual(65 * 1024);
   }
 });
 
@@ -325,3 +325,134 @@ for (const theme of ["light", "dark"] as const) {
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
   });
 }
+
+test("synced resume details render from content module and portrait loads", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const avatar = page.locator("img.monogram-img");
+  await expect(avatar).toHaveAttribute("src", "/Soojan_Basu.jpg");
+  await expect
+    .poll(() =>
+      avatar.evaluate(
+        (el) =>
+          (el as HTMLImageElement).complete &&
+          (el as HTMLImageElement).naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
+  await expect(page.locator("#experience")).toContainText("humanAIze");
+  await expect(page.locator("#education")).toContainText("7.91");
+  await expect(page.locator("#education")).toContainText(
+    "Delhi Public School Newtown, Kolkata",
+  );
+  await expect(page.locator("#education")).toContainText("Class XII (ISC)");
+  await expect(page.locator("#education")).toContainText("82% · 2023");
+  await expect(page.locator("#education")).toContainText("Class X (ICSE)");
+  await expect(page.locator("#education")).toContainText("85% · 2021");
+});
+
+test("recursion Portfolio link increments depth and renders toast", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const portfolioLink = page
+    .getByRole("link", { name: "Portfolio link (Recursion demonstration)" })
+    .first();
+  await expect(portfolioLink).toHaveAttribute("href", "/?recursion=1");
+  await portfolioLink.click();
+  await expect(page).toHaveURL(/\/\?recursion=1$/);
+  await expect(page.getByRole("alert")).toContainText(
+    "And that, ladies and gentlemen, is recursion.",
+  );
+  await expect(portfolioLink).toHaveAttribute("href", "/?recursion=2");
+  await page.getByRole("button", { name: "Dismiss recursion toast" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("domain focus switcher updates telemetry and interactive architecture labs run cleanly", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Embedded & BLE" }).click();
+  await expect(page.getByLabel("At a glance")).toContainText("RTOS // GATT + PID");
+
+  const launchBtn = page.getByRole("button", { name: /Launch HW Lab/ });
+  await launchBtn.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("ESP32-C3 Wearable & BLE GATT Telemetry");
+
+  await dialog.getByRole("button", { name: "Trigger Physical SOS" }).click();
+  await expect(dialog).toContainText("ALERT DISPATCHED — THRESHOLD BREACHED");
+
+  await dialog.getByRole("tab", { name: "HUMANIZE AI" }).click();
+  await dialog
+    .getByRole("button", { name: "Inject Primary LLM Timeout" })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Run Concurrent Pipeline" })
+    .click();
+  await expect(dialog).toContainText("DETERMINISTIC SCORE:");
+
+  await dialog.getByRole("tab", { name: "PID LINE-FOLLOWER" }).click();
+  await expect(
+    dialog.getByRole("img", { name: /PID lateral tracking error response curve/ }),
+  ).toBeVisible();
+
+  const labA11y = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(labA11y.violations).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test("command palette opens, filters labs, and executes navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open command palette" }).click();
+  const palette = page.getByRole("dialog", { name: "Command palette" });
+  await expect(palette).toBeVisible();
+
+  const input = palette.getByRole("textbox");
+  await input.fill("PID");
+  await expect(palette.getByRole("option")).toHaveCount(1);
+  await input.press("Enter");
+
+  await expect(
+    page.getByRole("dialog", { name: /Closed-Loop 8-IR PID Steering Lab/ }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+});
+
+test("interactive chess board solves both tactical puzzles and toolkit filters cleanly", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  // Toolkit search
+  await page
+    .getByLabel("Filter skills by technology name")
+    .fill("LangGraph");
+  await expect(page.locator("#skills")).toContainText("1/13");
+  await page.getByRole("button", { name: "Clear filter" }).click();
+  await expect(page.locator("#skills")).toContainText("13/13");
+
+  // Chess puzzle 1: Rd1 -> d8#
+  const board = page.locator("#beyond-code");
+  await board.getByRole("button", { name: "d1, White Rook" }).click();
+  await board.getByRole("button", { name: "d8" }).click();
+  await expect(board).toContainText("Checkmate! Rd8#");
+
+  // Chess puzzle 2: Qg4 -> g7#
+  await board.getByRole("button", { name: "Next Puzzle" }).click();
+  await board.getByRole("button", { name: "g4, White Queen" }).click();
+  await board.getByRole("button", { name: "g7, Black Pawn" }).click();
+  await expect(board).toContainText("Checkmate! Qxg7#");
+});

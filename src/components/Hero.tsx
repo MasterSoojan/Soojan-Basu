@@ -1,41 +1,118 @@
 /** @jsxImportSource react */
 // Preserve React JSX when this component is imported by the Node-side renderer
 // test; Playwright otherwise rewrites JSX into its own component descriptors.
+import { ArrowUpRight, Download, Cpu, Layers, Sparkles, Terminal } from "lucide-react";
 import { profile, education, experience } from "../content/portfolio";
+import { domainConfigs } from "../content/labs";
+import type { DomainFocus, LabId } from "../content/labs";
+import { useRecursionHref } from "../hooks/useRecursionHref";
+import { BentoPanel } from "./BentoPanel";
+import { ReactiveTopologyCanvas } from "./ReactiveTopologyCanvas";
+
+type HeroProps = {
+  activeDomain?: DomainFocus;
+  onSelectDomain?: (domain: DomainFocus) => void;
+  onOpenLab?: (labId: LabId) => void;
+};
 
 /**
- * Hero introduction section with candidate headline, call-to-actions,
- * social links, high-contrast monogram/avatar frame, and quick facts.
+ * Precision Engineering Lab hero bento combining cursor-reactive topology canvas,
+ * interactive domain focus switcher, framed portrait badge, and telemetry facts.
  */
-export function Hero() {
+export function Hero({
+  activeDomain = "all",
+  onSelectDomain,
+  onOpenLab,
+}: HeroProps) {
+  const recursionHref = useRecursionHref();
+  const currentDomain =
+    domainConfigs.find((item) => item.id === activeDomain) ?? domainConfigs[0];
+
   return (
-    <section
+    <BentoPanel
+      as="section"
       id="home"
       tabIndex={-1}
-      className="hero panel"
+      className="hero-bento"
       aria-labelledby="hero-title"
+      reticles
     >
+      <ReactiveTopologyCanvas />
+
       <div className="hero-main">
-        <div className="availability">
-          <span aria-hidden="true" /> Open to developer opportunities
+        <div className="hero-telemetry-bar">
+          <div className="status-pill">
+            <span className="status-pulse" aria-hidden="true" />
+            <span>Open to developer opportunities</span>
+          </div>
+          <span className="coord-pill">
+            22.5726°N · 88.3639°E · {profile.location}
+          </span>
         </div>
-        <p className="eyebrow">{profile.location}</p>
-        <h1 id="hero-title">
-          {profile.givenName} <span>{profile.familyName}.</span>
-        </h1>
-        <p className="hero-role">{profile.role}</p>
-        <p className="hero-description">{profile.introduction}</p>
+
+        <div className="hero-headline-block">
+          <h1 id="hero-title">
+            {profile.givenName} <span>{profile.familyName}.</span>
+          </h1>
+          <p className="hero-role">{profile.role}</p>
+          <p className="hero-description">{profile.introduction}</p>
+        </div>
+
+        <div className="domain-switcher-wrap">
+          <span className="domain-switcher-label">
+            Filter lab telemetry focus
+          </span>
+          <div
+            className="domain-switcher"
+            role="group"
+            aria-label="Filter portfolio by engineering domain"
+          >
+            {domainConfigs.map((domain) => (
+              <button
+                key={domain.id}
+                type="button"
+                className="domain-pill"
+                aria-pressed={activeDomain === domain.id}
+                onClick={() => onSelectDomain?.(domain.id)}
+              >
+                {domain.id === "all" && <Layers size={13} aria-hidden="true" />}
+                {domain.id === "ai" && <Sparkles size={13} aria-hidden="true" />}
+                {domain.id === "web" && <Terminal size={13} aria-hidden="true" />}
+                {domain.id === "embedded" && <Cpu size={13} aria-hidden="true" />}
+                <span>{domain.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="actions">
           <a className="button primary" href="#projects">
-            Explore my work ↗
+            <span>Explore my work</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
           <a className="button secondary" href={profile.resume} download>
-            Download resume ↓
+            <Download size={16} aria-hidden="true" />
+            <span>Download resume</span>
           </a>
+          <button
+            type="button"
+            className="button signal"
+            onClick={() => onOpenLab?.(currentDomain.defaultLab)}
+          >
+            <span>Launch {currentDomain.shortLabel} Lab ⚡</span>
+          </button>
         </div>
+
         <div className="social-links">
           <a href={profile.github} target="_blank" rel="noreferrer">
             GitHub ↗
+          </a>
+          <a
+            href={recursionHref}
+            title="Portfolio website (Recursion demo)"
+            aria-label="Portfolio link (Recursion demonstration)"
+          >
+            Portfolio ↗
           </a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer">
             LinkedIn ↗
@@ -43,36 +120,68 @@ export function Hero() {
           <a href={`mailto:${profile.email}`}>Email me ↗</a>
         </div>
       </div>
+
       <aside className="hero-aside" aria-label="At a glance">
-        <div className="monogram" aria-hidden="true">
-          {profile.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={profile.name}
-              className="monogram-img"
-            />
-          ) : (
-            <span className="monogram-letters">{profile.initials}</span>
-          )}
+        <div className="portrait-stage">
+          <div
+            className="monogram"
+            aria-hidden={profile.avatarUrl ? undefined : true}
+          >
+            {profile.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt={profile.name}
+                className="monogram-img"
+                fetchPriority="high"
+              />
+            ) : (
+              <span className="monogram-letters">{profile.initials}</span>
+            )}
+          </div>
+          <div className="portrait-badge-meta">
+            <span className="portrait-id">ID // SB-2027</span>
+            <strong className="font-display">{profile.name}</strong>
+            <p className="portrait-summary">
+              Engineering deterministic workflows around probabilistic AI and
+              real-world hardware.
+            </p>
+          </div>
         </div>
-        <div className="glance">
-          <span className="eyebrow">Currently</span>
-          <strong>{experience[0].headlineRole}</strong>
-          <span>{experience[0].shortCompany}</span>
+
+        <div className="glance-grid">
+          <div className="glance">
+            <span className="eyebrow">Currently</span>
+            <strong>{experience[0].headlineRole}</strong>
+            <span>{experience[0].shortCompany}</span>
+          </div>
+          <div className="glance">
+            <span className="eyebrow">Studying</span>
+            <strong>
+              {education.shortDegree} · Class of {education.graduationYear}
+            </strong>
+            <span>{education.institution}</span>
+          </div>
+          <div className="glance">
+            <span className="eyebrow">Building across</span>
+            <strong>AI / Web / Hardware</strong>
+            <span>From structured data to connected devices.</span>
+          </div>
         </div>
-        <div className="glance">
-          <span className="eyebrow">Studying</span>
-          <strong>
-            {education.shortDegree} · Class of {education.graduationYear}
-          </strong>
-          <span>{education.institution}</span>
-        </div>
-        <div className="glance">
-          <span className="eyebrow">Building across</span>
-          <strong>AI / Web / Hardware</strong>
-          <span>From structured data to connected devices.</span>
+
+        <div className="focus-telemetry-card">
+          <div className="focus-telemetry-text">
+            <strong>{currentDomain.metric}</strong>
+            <span>{currentDomain.summary}</span>
+          </div>
+          <button
+            type="button"
+            className="lab-mini-btn"
+            onClick={() => onOpenLab?.(currentDomain.defaultLab)}
+          >
+            Inspect
+          </button>
         </div>
       </aside>
-    </section>
+    </BentoPanel>
   );
 }
