@@ -1,11 +1,10 @@
 import { personal } from "../content/portfolio";
 import { BentoPanel } from "./BentoPanel";
-import { ChessMiniBoard } from "./ChessMiniBoard";
 import { SectionHeading } from "./SectionHeading";
 
 /**
- * Personal section showcasing competitive cricket, an interactive tactical
- * chess board, spoken languages, and everyday curiosities.
+ * Personal section showcasing competitive cricket, chess background,
+ * spoken languages, and everyday curiosities.
  */
 export function Personal() {
   return (
@@ -15,7 +14,7 @@ export function Personal() {
         title="A little more about me."
       />
       <div className="personal-grid">
-        <BentoPanel as="article" className="personal-card cricket-feature">
+        <BentoPanel as="article" className="personal-card">
           <span className="eyebrow">CAB Leagues · All-Rounder</span>
           <h3>On the field</h3>
           <p>{personal.cricket}</p>
@@ -27,15 +26,18 @@ export function Personal() {
           </ul>
         </BentoPanel>
 
-        <BentoPanel as="article" className="personal-card chess-feature" reticles>
-          <span className="eyebrow">Tactical Challenge</span>
+        <BentoPanel as="article" className="personal-card">
+          <span className="eyebrow">Strategy &amp; Competition</span>
           <h3>At the board</h3>
           <p>{personal.chess}</p>
-          <ChessMiniBoard />
+          <ul className="tags" aria-label="Chess background">
+            <li>Dibyendu Barua Chess Academy</li>
+            <li>School Tournaments</li>
+          </ul>
         </BentoPanel>
 
-        <BentoPanel as="article" className="personal-card curiosities-feature">
-          <span className="eyebrow">Telemetry & Specs</span>
+        <BentoPanel as="article" className="personal-card">
+          <span className="eyebrow">Telemetry &amp; Specs</span>
           <h3>Everyday curiosities</h3>
           <p>{personal.interests.join(" · ")}</p>
           <h4>Languages</h4>

@@ -1,122 +1,92 @@
 # Developer Workflow & Operational Guide
 
-A step-by-step operational handbook for maintaining, updating, testing, and deploying the portfolio.
+A step-by-step handbook for maintaining, updating, testing, and deploying the portfolio.
 
 ---
 
 ## 1. Local Development Setup
 
 ### Prerequisites
-* **Node.js**: `v24 LTS` (recommended via nvm: `nvm use`).
+* **Node.js**: `v24+` (see [`.nvmrc`](../.nvmrc)).
 * **npm**: `v10+`.
 * **Git**: Installed and configured.
 
 ### Initial Setup
 ```bash
-# Clone the repository
+# Clone repository
 git clone https://github.com/MasterSoojan/Soojan-Basu.git
 cd Soojan-Basu
 
 # Clean install dependencies
 npm ci
 
-# Start the Vite development server
+# Start Vite dev server
 npm run dev
 ```
-Open [http://localhost:5173](http://localhost:5173) in your browser. Any changes to TypeScript, TSX, or CSS will hot-reload instantly.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ---
 
 ## 2. Branching & Git Strategy
 
-We maintain two primary branches:
-
 ```text
-main      ───●───●───────●─── (Production: triggers Netlify build)
-              \         /
-testing        ●───●───●     (Feature sandbox: UI tweaks, reviews)
+main                      ───●───●───────●─── (Production: triggers Netlify build)
+                              \         /
+testing                        ●───●───●     (Staging / integration checks)
+                                \
+redesign/engineering-lab         ●───●       (Current Precision Engineering Lab)
 ```
 
-* **`main`**: Production branch. Every push to `main` automatically triggers Netlify's build and deploys to [soojan-basu.netlify.app](https://soojan-basu.netlify.app/).
-* **`testing`**: Sandbox branch for experimenting with new styles, sections, and review passes.
+* **`main`**: Production branch. Pushing to `main` triggers Netlify's build and deploys to [soojan-basu.netlify.app](https://soojan-basu.netlify.app/).
+* **`testing`**: Staging branch for integration verification before promoting to `main`.
+* **`redesign/engineering-lab`**: Active redesign branch featuring interactive labs, 2D/3D hero topology, command palette, and Droste call-stack debugger.
+* **Archived designs**: Preserved via tags `archive/developer-os` and `archive/editorial-storyteller` (`git checkout -b <name> archive/<name>` to restore).
 
-### Switching Between Branches
+### Verification Before Merging
 ```bash
-# Work on new ideas
-git checkout testing
-
-# Test, lint, and build
-npm run lint && npm run build
-
-# Merge into main when ready
-git checkout main
-git merge testing
+npm run lint
+npm run typecheck
+npm run build
+PLAYWRIGHT_USE_PRODUCTION=true npm test
 ```
-*(Remember: Never push or commit without explicit review!)*
 
 ---
 
 ## 3. Resume Synchronization Workflow
 
-Whenever your resume is updated (new internship, new project, new certifications, updated CGPA):
+Whenever your resume changes (new internship, project, skills, or updated CGPA):
 
-1. **Replace PDF & Source Documents**:
-   * Copy the newly exported PDF to both `public/Soojan_Basu_Resume.pdf` and root `Updated_Resume.pdf`.
-   * Update `Updated_Resume.docx` if needed.
+1. **Replace Resume PDF**:
+   * Export your updated PDF to [`public/Soojan_Basu_Resume.pdf`](../public/Soojan_Basu_Resume.pdf).
 2. **Update the Content Module ([`src/content/portfolio.ts`](../src/content/portfolio.ts))**:
-   * Update `profile`: role, location, or summary narrative.
-   * Update `experience`: add or update internship entries, deliverables, and technology tags.
-   * Update `projects`: update descriptions or add new contributions.
-   * Update `skills`: append newly acquired languages, tools, or libraries.
-   * Update `education`: update graduation status or coursework.
-3. **Verify Locally**:
+   * `profile`: role, location, introduction, or `avatarUrl`.
+   * `experience`: internship roles, deliverables, and tags.
+   * `projects`: summaries, bullet points, stack tags, and `repoUrl` / `liveUrl`.
+   * `skills`: categorized toolkit items.
+   * `education` & `achievements`: degree CGPA, coursework, schooling, and hackathons.
+3. **Sync Interactive Lab Metadata ([`src/content/labs.ts`](../src/content/labs.ts))**:
+   * Update `projectDomainMap`, `highlightDomainMap`, or `labSpecs` if adding new projects or deliverables.
+4. **Verify Locally**:
    ```bash
-   # Run linter and typechecker
-   npm run lint
-   npm run typecheck
-
-   # Test production build
-   npm run build
+   npm run check
    ```
 
 ---
 
-## 4. Customizing Personal Assets
+## 4. Customizing Personal Assets & Tokens
 
-### Adding Your Personal Headshot / Photo
-1. Place your square or portrait photo in `public/` (e.g. `public/soojan_basu.jpg`).
-2. Open [`src/content/portfolio.ts`](../src/content/portfolio.ts) and set the `avatarUrl` field:
-   ```typescript
-   export const profile: Profile = {
-     // ...
-     avatarUrl: "/soojan_basu.jpg",
-   };
-   ```
-3. The component in [`src/components/Hero.tsx`](../src/components/Hero.tsx) will automatically switch from displaying the initials monogram (`SB`) to displaying your photo with a sleek rounded frame and glowing border.
+### Portrait Photo
+1. Place a portrait image in `public/` (e.g., [`public/Soojan_Basu.jpg`](../public/Soojan_Basu.jpg), kept compact around `~300 KB` for fast mobile loading).
+2. Set `avatarUrl: "/Soojan_Basu.jpg"` in [`src/content/portfolio.ts`](../src/content/portfolio.ts).
 
-### Adding Project Repository & Live URLs
-1. Open [`src/content/portfolio.ts`](../src/content/portfolio.ts).
-2. Add repo and demo links to project entries (or update [`src/components/Projects.tsx`](../src/components/Projects.tsx) with action buttons).
-
-### Tuning Theme Colors (HSL System)
-Open [`src/index.css`](../src/index.css#L16-L19) and tweak the two root numbers:
-```css
-:root {
-  --hue-blue: 216;   /* Change blue hue: 200 = Sky, 220 = Cobalt, 240 = Indigo */
-  --hue-green: 168;  /* Change green hue: 150 = Emerald, 170 = Mint, 185 = Cyan */
-}
-```
-All surfaces, gradients, glows, cards, and borders in both dark and light modes will re-harmonize automatically.
+### Tuning Theme Tokens
+Edit `:root` (Obsidian Lab dark) and `:root[data-theme="light"]` (Draftsman Paper light) in [`src/index.css`](../src/index.css) (`--bg`, `--surface`, `--accent-text`, `--signal`). All panels, canvas colors, and modals inherit from those CSS custom properties.
 
 ---
 
 ## 5. Continuous Deployment via Netlify
 
-The live site is hosted at:
-**[https://soojan-basu.netlify.app/](https://soojan-basu.netlify.app/)**
+Live deployment: **[https://soojan-basu.netlify.app/](https://soojan-basu.netlify.app/)**
 
-### How Netlify Deployment Works
-1. Netlify is connected to your GitHub repository `MasterSoojan/Soojan-Basu`.
-2. When code is pushed to `main`, Netlify automatically triggers a webhook.
-3. Netlify spins up a cloud build runner, executes `npm run build`, and copies `dist/` directly to its global Edge CDN.
-4. Deployment completes in $< 45\text{ seconds}$ with atomic, zero-downtime rollouts.
+1. Netlify watches `main` on GitHub (`MasterSoojan/Soojan-Basu`).
+2. Pushing to `main` triggers `npm run build` and deploys `dist/` atomically to Netlify's Edge CDN.

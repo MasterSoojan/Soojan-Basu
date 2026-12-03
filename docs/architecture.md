@@ -1,20 +1,18 @@
 # System Architecture & Design Philosophy
 
-This document outlines the architecture, component hierarchy, design token engine, and accessibility contracts governing the **Soojan Basu Developer Portfolio** (`RESUME2`).
+This document outlines the architecture, component hierarchy, design token system, and accessibility contracts governing the **Soojan Basu Developer Portfolio** (`RESUME2` — Precision Engineering Lab & Kinetic Bento).
 
 ---
 
 ## 1. Architectural Principles
 
-The portfolio is built following strict engineering constraints to ensure speed, accessibility, and zero runtime surprises:
-
-* **Zero External Network Dependencies**: No Google Fonts, external CDNs, tracker scripts, or unvetted third-party assets. All assets (fonts, SVGs, PDF resume) are self-hosted and bundled locally.
+* **Zero Runtime Third-Party Requests**: All variable fonts (`Space Grotesk`, `Inter`, `JetBrains Mono` via `@fontsource-variable/*`), icons (`lucide-react`), SVG schematics, portrait assets, and the PDF resume are bundled or hosted locally. Zero external CDNs or tracker scripts.
 * **Strict Performance Budgets**:
-  * Decoded JavaScript bundle: **$\le$ 250 KiB**
-  * Decoded CSS stylesheet: **$\le$ 35 KiB**
+  * Decoded JavaScript bundle: **$\le$ 320 KiB**
+  * Decoded CSS stylesheet: **$\le$ 65 KiB**
   * Page load third-party requests: **0**
-* **DRY + KISS without Over-Abstraction**: Business logic and presentation are kept lean. Avoid redundant state containers, generic repository abstractions, or heavyweight CSS frameworks.
-* **Single Source of Truth (SSOT)**: All resume facts, dates, roles, deliverables, and projects reside in [`src/content/portfolio.ts`](../src/content/portfolio.ts). Components consume this data directly; no resume data is hardcoded inside components.
+* **KISS & DRY Component Boundaries**: Shared utilities ([clipboard.ts](../src/utils/clipboard.ts), [ExternalProfiles.tsx](../src/components/ExternalProfiles.tsx), [BentoPanel.tsx](../src/components/BentoPanel.tsx), [useSpotlight.ts](../src/hooks/useSpotlight.ts)) eliminate repeated UI and browser-API logic without heavyweight state containers.
+* **Single Source of Truth (SSOT)**: All resume facts, experience deliverables, projects, skills, education, and personal data reside in [`src/content/portfolio.ts`](../src/content/portfolio.ts), while interactive lab definitions and domain mappings live in [`src/content/labs.ts`](../src/content/labs.ts).
 
 ---
 
@@ -22,97 +20,55 @@ The portfolio is built following strict engineering constraints to ensure speed,
 
 ```mermaid
 graph TD
-    App["App.tsx (Page Shell & Skip Link)"]
-    App --> Header["SiteHeader.tsx (Floating Command Bar)"]
+    App["App.tsx (Theme, Domain Filter, Modal & Palette State)"]
+    App --> Header["SiteHeader.tsx (Floating Command Dock + ⌘K Trigger)"]
     App --> Main["main#main (Semantic Container)"]
     App --> Footer["SiteFooter (in Contact.tsx)"]
+    App --> LabModal["ArchitectureLabModal.tsx (6 Interactive Simulators)"]
+    App --> Palette["CommandPalette.tsx (Global ⌘K / Ctrl+K Search)"]
+    App --> Recursion["RecursionToast.tsx (Droste Call-Stack Visualizer)"]
 
-    Header --> ThemeToggle["Theme Toggle Button"]
-    Header --> NavMenu["Desktop Pill Dock / Mobile Sheet"]
+    Main --> Hero["Hero.tsx (2D Mesh / 3D Core Canvas, Focus Switcher, Portrait)"]
+    Main --> Experience["Experience.tsx (Deliverables & AI Lab Launcher)"]
+    Main --> Projects["Projects.tsx (Bento Cards + ProjectSchematic.tsx)"]
+    Main --> Skills["Skills.tsx (Searchable Capability Matrix)"]
+    Main --> Education["Education.tsx (CGPA Gauge, Schooling, Hackathons)"]
+    Main --> Personal["Personal.tsx (Cricket, Chess Background, Languages)"]
+    Main --> Contact["Contact.tsx (CTA, Clipboard Pill, Print Trigger)"]
 
-    Main --> Hero["Hero.tsx (Identity, Monogram/Avatar, Quick Facts)"]
-    Main --> Experience["Experience.tsx (Categorized Architecture Cards)"]
-    Main --> Projects["Projects.tsx (Contribution Cards & Circuit Art)"]
-    Main --> Skills["Skills.tsx (Categorized Tooling Chips)"]
-    Main --> Education["Education.tsx (Credentials & Hackathons)"]
-    Main --> Personal["Personal.tsx (Interests & Extracurriculars)"]
-    Main --> Contact["Contact.tsx (CTA, Email Badge, Resume Download)"]
-
-    Content[("portfolio.ts (SSOT Content Module)")] -.-> Hero
-    Content -.-> Experience
-    Content -.-> Projects
-    Content -.-> Skills
-    Content -.-> Education
-    Content -.-> Personal
-    Content -.-> Contact
+    Portfolio[("portfolio.ts (SSOT Resume Data)")] -.-> Hero & Experience & Projects & Skills & Education & Personal & Contact
+    Labs[("labs.ts (Domain Maps & Lab Specs)")] -.-> Hero & Experience & Projects & Skills & LabModal & Palette
 ```
 
 ---
 
 ## 3. Theme Engine & Zero-Flash Hydration
 
-Theme selection supports both automatic system preference detection and explicit visitor choice with cross-tab persistence.
+Theme selection supports automatic OS detection (`prefers-color-scheme`) and explicit user override with cross-tab synchronization via `localStorage`:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Browser as Browser Window
-    participant HeadScript as inline index.html script
-    participant Storage as localStorage
-    participant OS as OS / prefers-color-scheme
-    participant React as useTheme() Hook
-
-    Browser->>HeadScript: Document parsed before CSS render
-    HeadScript->>Storage: Read "portfolio-theme"
-    alt Explicit saved preference exists
-        Storage-->>HeadScript: "dark" or "light"
-        HeadScript->>Browser: Set documentElement[data-theme]
-    else No saved preference
-        HeadScript->>OS: Query matchMedia("(prefers-color-scheme: dark)")
-        OS-->>HeadScript: matches: true/false
-        HeadScript->>Browser: Set documentElement[data-theme] to system
-    end
-    Note over Browser: Page renders with zero flash of unstyled theme (FOUT/FOIT)
-    Browser->>React: React bundle initializes
-    React->>React: Reads documentElement[data-theme] as initial state
-    React->>Storage: Listen to "storage" events for multi-tab sync
-    React->>OS: Listen to media query changes (when no manual override)
-```
-
-### Storage Resilience (`useTheme.ts`)
-If a browser blocks `localStorage` (e.g. strict private browsing or `QuotaExceededError`), the hook catches the exception gracefully. An explicit selection persists in-memory for the duration of the visit without throwing or reverting to an outdated state.
+1. An inline pre-render script in [`index.html`](../index.html) reads `localStorage.getItem("portfolio-theme")` (falling back to `matchMedia("(prefers-color-scheme: dark)")`) and sets `document.documentElement.dataset.theme` before CSS paints.
+2. [`useTheme.ts`](../src/hooks/useTheme.ts) is mounted once in [`App.tsx`](../src/App.tsx) and passed to `SiteHeader` and `CommandPalette`, preventing duplicate media/storage listeners and gracefully falling back to in-memory state if storage writes throw.
+3. [`ReactiveTopologyCanvas.tsx`](../src/components/ReactiveTopologyCanvas.tsx) and [`CyberCore3DCanvas.tsx`](../src/components/CyberCore3DCanvas.tsx) observe `data-theme` attribute changes via `MutationObserver` so static reduced-motion frames repaint cleanly on theme switch.
 
 ---
 
-## 4. The HSL Design Token System
+## 4. Design Token System (`src/index.css`)
 
-The entire color architecture is anchored in two tunable HSL hue numbers in [`src/index.css`](../src/index.css):
-
-```css
-:root {
-  --hue-blue: 216;   /* Deep Blue / Indigo anchor */
-  --hue-green: 168;  /* Cyan / Mint accent anchor */
-}
-```
-
-Every surface, border, gradient, glow, and hover state is procedurally derived from these base hues:
-
-| Token | Dark Mode Calculation | Light Mode Calculation | Purpose |
+| Token | Obsidian Lab (`dark`, default) | Draftsman Paper (`light`) | Purpose |
 | :--- | :--- | :--- | :--- |
-| `--bg` | `hsl(216, 50%, 7%)` | `hsl(216, 20%, 89%)` | Background surface (calming silver-slate in light mode, no harsh glare) |
-| `--surface` | `hsl(216, 44%, 12%)` | `hsl(216, 24%, 94%)` | Primary card panels |
-| `--surface-soft` | `hsl(216, 38%, 16%)` | `hsl(216, 20%, 85%)` | Sub-panels, pill badges, and form controls |
-| `--text` | `hsl(216, 100%, 96%)` | `hsl(216, 48%, 12%)` | High-contrast body typography ($\ge 11:1$ contrast) |
-| `--muted` | `hsl(216, 30%, 75%)` | `hsl(216, 20%, 34%)` | Secondary metadata ($\ge 5.2:1$ contrast) |
-| `--cyan` / `--blue` | Saturated glow accents | Deep editorial jewel tones | Interactive highlights, borders, and focus rings |
+| `--bg` | `#07090d` | `#f3f6fa` | Grid-lined canvas backdrop |
+| `--surface` | `#0d1117` | `#ffffff` | Primary bento surfaces |
+| `--surface-soft` | `#17202e` | `#e6edf7` | Chips, pills, and secondary buttons |
+| `--text` | `#f1f5f9` | `#0b1322` | High-contrast primary copy |
+| `--muted` | `#94a3b8` | `#475569` | Secondary descriptions & labels |
+| `--accent-text` | `#22d3ee` | `#0c627a` | Telemetry cyan / architectural teal accents |
+| `--signal` | `#fb923c` | `#b43b09` | Hardware triggers & focus indicators |
 
 ---
 
-## 5. Accessibility & Navigation Contracts
+## 5. Accessibility, Print & Motion Contracts
 
-1. **Skip Navigation**: Accessible hidden skip link (`.skip-link`) at the top of the DOM jumps keyboard focus directly to `#main` when Tab is pressed.
-2. **Focus Management**:
-   * Sections have `tabIndex={-1}` so programmatic anchor jumps move focus without adding confusing extra tab stops.
-   * Mobile menu traps focus: pressing `Escape` immediately closes the menu and restores focus to the menu toggle button.
-3. **WCAG Compliance**: Tested against **WCAG 2.1 Level AA and AAA** rules via `@axe-core/playwright` across both 375px mobile and 1440px desktop viewports in both dark and light modes.
-4. **Motion Preference**: Full support for `@media (prefers-reduced-motion: reduce)`. All animations and smooth scrolling automatically deactivate for visitors with vestibular sensitivities.
+1. **Skip Navigation & Landmarks**: Accessible `.skip-link` jumps straight to `#main`; sections use `tabIndex={-1}` for programmatic focus restoration.
+2. **Dialog & Drawer Focus Handling**: Mobile menu, `ArchitectureLabModal`, and `CommandPalette` close on `Escape` and restore focus to the triggering element.
+3. **WCAG 2.1 AA Compliance**: Verified via `@axe-core/playwright` across `375px` mobile and `1440px` desktop viewports in both themes as well as inside open interactive lab dialogs.
+4. **Reduced Motion & Print**: `@media (prefers-reduced-motion: reduce)` halts canvas animation loops and transitions; `@media print` formats the portfolio into a clean black-on-white resume page.

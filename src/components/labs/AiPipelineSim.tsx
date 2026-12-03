@@ -148,7 +148,7 @@ export function AiPipelineSim() {
           </span>
         </button>
 
-        <button type="button" className="chess-mini-btn" onClick={reset}>
+        <button type="button" className="mini-btn" onClick={reset}>
           <RotateCcw size={12} aria-hidden="true" /> Reset
         </button>
       </div>

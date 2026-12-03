@@ -13,7 +13,8 @@ import {
 import { profile } from "../content/portfolio";
 import { labSpecs } from "../content/labs";
 import type { LabId } from "../content/labs";
-import { useRecursionHref } from "../hooks/useRecursionHref";
+import { useRecursionState } from "../hooks/useRecursionHref";
+import { copyTextToClipboard } from "../utils/clipboard";
 
 type CommandAction = {
   id: string;
@@ -46,7 +47,7 @@ export function CommandPalette({
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const recursionHref = useRecursionHref();
+  const { recurseDeeper } = useRecursionState();
 
   const actions = useMemo<CommandAction[]>(() => {
     const jump = (id: string) => {
@@ -99,9 +100,9 @@ export function CommandPalette({
       },
       {
         id: "nav-beyond",
-        title: "Go to Beyond Code & Chess",
+        title: "Go to Beyond Code",
         group: "Section",
-        keywords: "personal chess cricket board puzzle",
+        keywords: "personal chess cricket interests languages",
         kind: "nav",
         run: () => jump("beyond-code"),
       },
@@ -148,7 +149,7 @@ export function CommandPalette({
         keywords: "copy email mail clipboard",
         kind: "copy",
         run: () => {
-          void navigator.clipboard?.writeText?.(profile.email);
+          void copyTextToClipboard(profile.email);
           onClose();
         },
       },
@@ -176,19 +177,19 @@ export function CommandPalette({
       },
       {
         id: "util-recurse",
-        title: "Trigger Recursion Easter Egg",
+        title: "Trigger Recursion Call-Stack Debugger",
         group: "Easter Egg",
-        keywords: "recursion portfolio stack overflow",
+        keywords: "recursion portfolio stack overflow droste",
         kind: "recurse",
         run: () => {
           onClose();
-          window.location.assign(recursionHref);
+          recurseDeeper();
         },
       },
     ];
 
     return [...labItems, ...navItems, ...utilityItems];
-  }, [onClose, onOpenLab, onToggleTheme, recursionHref, theme]);
+  }, [onClose, onOpenLab, onToggleTheme, recurseDeeper, theme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, Copy, Download, Printer } from "lucide-react";
 import { profile } from "../content/portfolio";
-import { useRecursionHref } from "../hooks/useRecursionHref";
+import { copyTextToClipboard } from "../utils/clipboard";
 import { BentoPanel } from "./BentoPanel";
+import { ExternalProfiles } from "./ExternalProfiles";
 
 /**
  * Call-to-action contact panel with direct email links, one-click clipboard
@@ -12,21 +13,9 @@ export function Contact() {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
-    try {
-      if (navigator?.clipboard?.writeText) {
-        await navigator.clipboard.writeText(profile.email);
-      } else {
-        const textArea = document.createElement("textarea");
-        textArea.value = profile.email;
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textArea);
-      }
+    if (await copyTextToClipboard(profile.email)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Direct mailto link remains accessible if clipboard permissions are blocked.
     }
   }
 
@@ -100,7 +89,6 @@ export function Contact() {
  * print-to-resume trigger, and scroll-to-top anchor.
  */
 export function SiteFooter() {
-  const recursionHref = useRecursionHref();
   return (
     <footer className="site-footer">
       <p>
@@ -108,19 +96,7 @@ export function SiteFooter() {
         <span>· {profile.location}</span>
       </p>
       <div className="site-footer-links">
-        <a href={profile.github} target="_blank" rel="noreferrer">
-          GitHub ↗
-        </a>
-        <a
-          href={recursionHref}
-          title="Portfolio website (Recursion demo)"
-          aria-label="Portfolio link (Recursion demonstration)"
-        >
-          Portfolio ↗
-        </a>
-        <a href={profile.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn ↗
-        </a>
+        <ExternalProfiles />
         <button
           type="button"
           className="footer-print-btn"

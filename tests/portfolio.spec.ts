@@ -353,7 +353,7 @@ test("synced resume details render from content module and portrait loads", asyn
   await expect(page.locator("#education")).toContainText("85% · 2021");
 });
 
-test("recursion Portfolio link increments depth and renders toast", async ({
+test("recursion Portfolio link opens Droste Call-Stack Visualizer and overflows cleanly", async ({
   page,
 }) => {
   await page.goto("/");
@@ -363,11 +363,20 @@ test("recursion Portfolio link increments depth and renders toast", async ({
   await expect(portfolioLink).toHaveAttribute("href", "/?recursion=1");
   await portfolioLink.click();
   await expect(page).toHaveURL(/\/\?recursion=1$/);
-  await expect(page.getByRole("alert")).toContainText(
+  const debuggerToast = page.getByRole("alert");
+  await expect(debuggerToast).toContainText(
     "And that, ladies and gentlemen, is recursion.",
   );
+  await expect(debuggerToast).toContainText("renderPortfolio(1)");
   await expect(portfolioLink).toHaveAttribute("href", "/?recursion=2");
-  await page.getByRole("button", { name: "Dismiss recursion toast" }).click();
+
+  for (let i = 0; i < 7; i++) {
+    await debuggerToast.getByRole("button", { name: "Recurse +1" }).click();
+  }
+  await expect(debuggerToast).toContainText(
+    "RangeError: Maximum call stack size exceeded",
+  );
+  await debuggerToast.getByRole("button", { name: "Unwind Base Case" }).click();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
@@ -401,6 +410,22 @@ test("domain focus switcher updates telemetry and interactive architecture labs 
     dialog.getByRole("img", { name: /PID lateral tracking error response curve/ }),
   ).toBeVisible();
 
+  await dialog.getByRole("tab", { name: "VRCOOKIEZ" }).click();
+  await dialog
+    .getByRole("button", { name: /PATCH \/products/ })
+    .click();
+  await expect(dialog).toContainText("403 FORBIDDEN");
+
+  await dialog.getByRole("tab", { name: "CREDIFY" }).click();
+  await dialog.getByRole("button", { name: "Run 3NF Audit" }).click();
+  await expect(dialog).toContainText("MYSQL 3NF TRANSACTION COMMITTED");
+
+  await dialog.getByRole("tab", { name: "DISASTERREADY" }).click();
+  await dialog
+    .getByRole("button", { name: /Drop, Cover under sturdy desk/ })
+    .click();
+  await expect(dialog).toContainText("PREPAREDNESS VERIFIED");
+
   const labA11y = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
@@ -408,6 +433,13 @@ test("domain focus switcher updates telemetry and interactive architecture labs 
 
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+
+  // Hero 3D Core toggle
+  await page.getByRole("button", { name: "3D Core" }).click();
+  await expect(page.getByRole("button", { name: "3D Core" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("command palette opens, filters labs, and executes navigation", async ({
@@ -430,7 +462,7 @@ test("command palette opens, filters labs, and executes navigation", async ({
   await page.keyboard.press("Escape");
 });
 
-test("interactive chess board solves both tactical puzzles and toolkit filters cleanly", async ({
+test("toolkit search filters technologies and Beyond Code cards render cleanly", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -444,15 +476,49 @@ test("interactive chess board solves both tactical puzzles and toolkit filters c
   await page.getByRole("button", { name: "Clear filter" }).click();
   await expect(page.locator("#skills")).toContainText("13/13");
 
-  // Chess puzzle 1: Rd1 -> d8#
-  const board = page.locator("#beyond-code");
-  await board.getByRole("button", { name: "d1, White Rook" }).click();
-  await board.getByRole("button", { name: "d8" }).click();
-  await expect(board).toContainText("Checkmate! Rd8#");
+  const beyond = page.locator("#beyond-code");
+  await expect(beyond).toContainText("Dibyendu Barua Chess Academy");
+  await expect(beyond).toContainText("CAB U-13");
+});
 
-  // Chess puzzle 2: Qg4 -> g7#
-  await board.getByRole("button", { name: "Next Puzzle" }).click();
-  await board.getByRole("button", { name: "g4, White Queen" }).click();
-  await board.getByRole("button", { name: "g7, Black Pawn" }).click();
-  await expect(board).toContainText("Checkmate! Qxg7#");
+test("mobile viewports (320px and 375px) render panels, modals, and Droste debugger without horizontal clipping", async ({
+  page,
+}) => {
+  for (const width of [320, 375]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/");
+
+    const clipped = await page.evaluate(() => {
+      const vw = window.innerWidth;
+      if (document.documentElement.scrollWidth > vw) {
+        return [`document scrollWidth ${document.documentElement.scrollWidth} > ${vw}`];
+      }
+      const issues: string[] = [];
+      for (const el of document.querySelectorAll(".bento-panel, .email-pill")) {
+        const htmlEl = el as HTMLElement;
+        if (htmlEl.scrollWidth > htmlEl.clientWidth + 2) {
+          issues.push(`${htmlEl.className}: ${htmlEl.scrollWidth} > ${htmlEl.clientWidth}`);
+        }
+      }
+      return issues;
+    });
+    expect(clipped).toEqual([]);
+  }
+
+  // Verify Architecture Lab dialog and Droste debugger stay within 375px bounds
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole("button", { name: /Launch .* Lab/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const labBox = await dialog.boundingBox();
+  expect(labBox).not.toBeNull();
+  expect((labBox?.x ?? 0) >= 0 && (labBox?.x ?? 0) + (labBox?.width ?? 0) <= 375).toBe(true);
+  await page.keyboard.press("Escape");
+
+  await page.goto("/?recursion=5");
+  const toast = page.getByRole("alert");
+  await expect(toast).toBeVisible();
+  const toastBox = await toast.boundingBox();
+  expect(toastBox).not.toBeNull();
+  expect((toastBox?.x ?? 0) >= 0 && (toastBox?.x ?? 0) + (toastBox?.width ?? 0) <= 375).toBe(true);
 });

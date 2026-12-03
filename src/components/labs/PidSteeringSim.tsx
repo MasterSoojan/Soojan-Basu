@@ -51,42 +51,42 @@ export function PidSteeringSim() {
   return (
     <div className="sim-stage">
       <div className="sim-controls-row">
-        <label className="font-mono-tech" style={{ fontSize: "0.78rem" }}>
+        <label className="font-mono-tech sim-range-label">
           Kp (Proportional): <strong>{kp.toFixed(2)}</strong>
           <input
             type="range"
+            className="sim-range-input"
             min={0.2}
             max={3.0}
             step={0.05}
             value={kp}
             onChange={(e) => setKp(Number(e.target.value))}
-            style={{ display: "block", width: "155px" }}
           />
         </label>
 
-        <label className="font-mono-tech" style={{ fontSize: "0.78rem" }}>
+        <label className="font-mono-tech sim-range-label">
           Ki (Integral): <strong>{ki.toFixed(2)}</strong>
           <input
             type="range"
+            className="sim-range-input"
             min={0}
             max={0.5}
             step={0.02}
             value={ki}
             onChange={(e) => setKi(Number(e.target.value))}
-            style={{ display: "block", width: "155px" }}
           />
         </label>
 
-        <label className="font-mono-tech" style={{ fontSize: "0.78rem" }}>
+        <label className="font-mono-tech sim-range-label">
           Kd (Derivative): <strong>{kd.toFixed(2)}</strong>
           <input
             type="range"
+            className="sim-range-input"
             min={0}
             max={1.2}
             step={0.02}
             value={kd}
             onChange={(e) => setKd(Number(e.target.value))}
-            style={{ display: "block", width: "155px" }}
           />
         </label>
       </div>

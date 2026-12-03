@@ -1,66 +1,60 @@
 # Future Plans & Engineering Roadmap
 
-This document outlines the planned roadmap, feature backlogs, DevOps enhancements, and long-term technical learning milestones for **Soojan Basu** and the portfolio codebase.
+This document outlines completed milestones, backlog enhancements, DevOps automation, and technical learning goals for **Soojan Basu** (`RESUME2`).
 
 ---
 
 ## 1. Portfolio Roadmap & UI Enhancements
 
-### Phase 1: Immediate Backlog (Pending Asset & URL Supply)
-* [ ] **Personal Headshot Integration**:
-  * Drop personal photo into `public/soojan_basu.jpg`.
-  * Set `avatarUrl: "/soojan_basu.jpg"` in [`src/content/portfolio.ts`](../src/content/portfolio.ts).
-  * Automatically display personal photo within the glowing rounded avatar frame in [`Hero.tsx`](../src/components/Hero.tsx).
-* [x] **Project Repositories & Live Demos**:
-  * Added repository URLs and live deployment links to [`portfolio.ts`](../src/content/portfolio.ts) (VRCookiez, DisasterReady, Credify).
-  * Enabled interactive action buttons (*"GitHub ↗"*, *"Live Demo ↗"*) on project cards in [`Projects.tsx`](../src/components/Projects.tsx).
-* [x] **One-Click Email Copy Interaction**:
-  * Unified single-pill layout with `supersoojanbasu@gmail.com` and clipboard copy button with instantaneous visual toast feedback (*"Copied!"*) and accessible screen-reader announcement.
+### Phase 1: Completed Core Upgrades
+* [x] **Personal Headshot Integration**: Added web-optimized portrait in [`public/Soojan_Basu.jpg`](../public/Soojan_Basu.jpg) (`315 KB`, `960×1280`) with `avatarUrl: "/Soojan_Basu.jpg"` in [`src/content/portfolio.ts`](../src/content/portfolio.ts) and viewfinder framing in [`Hero.tsx`](../src/components/Hero.tsx).
+* [x] **Project Repositories & Live Demos**: Added verified repository and deployment links in [`portfolio.ts`](../src/content/portfolio.ts) (VRCookiez, DisasterReady, Credify).
+* [x] **One-Click Email Copy Interaction**: Unified email copy pill with shared [`copyTextToClipboard`](../src/utils/clipboard.ts) helper and `aria-live` announcement.
+* [x] **Print Stylesheet (`@media print`)**: Added executive print layout in [`src/index.css`](../src/index.css) and footer/palette print triggers (`Ctrl + P`).
+* [x] **Interactive System Architecture Walkthroughs**: Built [`ArchitectureLabModal.tsx`](../src/components/ArchitectureLabModal.tsx) with live simulators across all 6 labs (Humanize `asyncio`/LLM fallback, VRCookiez RLS, Smart Safety Beacon BLE/OLED/SOS, PID steering curve, DisasterReady drill, and Credify 3NF audit).
+* [x] **Command Palette (`⌘K`) & Droste Recursion Debugger**: Added global keyboard palette ([`CommandPalette.tsx`](../src/components/CommandPalette.tsx)) and live nested call-stack visualizer ([`RecursionToast.tsx`](../src/components/RecursionToast.tsx)).
 
-### Phase 2: User Experience Polish
-* [ ] **Print Stylesheet (`@media print`)**:
-  * Add clean print styles that format the portfolio into a clean, one-page executive resume summary when pressing `Ctrl + P`.
-* [ ] **Interactive System Architecture Walkthroughs**:
-  * Add expandable modal dialogs or lightweight slide-over panels for key projects showcasing interactive system architecture diagrams (e.g. Mermaid pipeline flows).
-* [ ] **Technical Writing / Case Studies Section**:
-  * A lightweight markdown-powered blog or articles section documenting practical learnings in LLM orchestration, async Python, and embedded BLE communications.
+### Phase 2: Future Polish
+* [ ] **Full Project Catalog on Website**: Expand the website's Projects showcase to feature **every** built project with category filtering, while keeping the downloadable PDF resume ([`Soojan_Basu_Resume.pdf`](../public/Soojan_Basu_Resume.pdf)) curated to top selected highlights.
+* [ ] **Technical Writing / Case Studies Section**: A lightweight markdown-powered articles section documenting practical learnings in LLM orchestration, async Python, and embedded BLE communications.
+* [ ] **Cleanup of Legacy Starter Assets**: Decide whether to remove unused template starter files (`public/icons.svg`, `src/assets/hero.png`).
 
 ---
 
 ## 2. CI/CD & DevOps Automation
 
 * [ ] **Activate GitHub Actions CI Quality Gate**:
-  * Implement the workflow documented in [`docs/github_actions.md`](github_actions.md) (`.github/workflows/ci.yml`).
-  * Enforce automated linting (`oxlint`), typechecking (`tsc -b`), production building, and bundle size budget checks on all pull requests.
+  * Add `.github/workflows/ci.yml` following [`docs/github_actions.md`](github_actions.md).
+  * Enforce automated linting (`oxlint`), typechecking (`tsc -b`), production build, and Playwright verification on pull requests.
 * [ ] **Automated Netlify Deploy Previews**:
-  * Configure Netlify GitHub App integration to spin up temporary preview environments for every pull request opened against `main`.
+  * Enable Netlify GitHub App PR previews targeting `main`.
 * [ ] **Automated Lighthouse Auditing**:
-  * Integrate `@lhci/cli` (Lighthouse CI) in GitHub Actions to continuously track Performance, Accessibility, Best Practices, and SEO scores.
+  * Integrate `@lhci/cli` (Lighthouse CI) to track Performance, Accessibility, Best Practices, and SEO scores.
 
 ---
 
 ## 3. Technical Skillset & Engineering Goals (2026 – 2027)
 
 ### AI Engineering & Agentic Workflows
-* **Multi-Agent Orchestration**: Deeper exploration of LangGraph, CrewAI, and AutoGen for multi-agent collaboration, autonomous planning, and deterministic tool-calling.
-* **Local Inference & Quantization**: Experimenting with running smaller open-source models (Llama 3, Mistral, Qwen) locally using Ollama and vLLM with custom structured outputs.
-* **Advanced RAG Architectures**: Implementing hybrid search (Dense + BM25 sparse vectors), re-ranking models (Cohere/BGE), and contextual compression pipelines.
+* **Multi-Agent Orchestration**: Deeper exploration of LangGraph, CrewAI, and AutoGen for deterministic tool-calling and multi-agent collaboration.
+* **Local Inference & Quantization**: Running quantized open-weight models locally with Ollama and vLLM using strict structured outputs.
+* **Advanced RAG Architectures**: Hybrid search (dense + BM25 sparse), re-ranking models, and contextual compression pipelines.
 
 ### Backend & Distributed Systems
-* **High-Throughput Services**: Expanding from Python/asyncio and Node.js into **Go** and **Rust** for latency-critical backend services and CLI tooling.
-* **Event-Driven Architectures**: Incorporating message brokers (RabbitMQ, Apache Kafka, or Redis Streams) for decoupled background task processing.
-* **Database Optimization**: Advanced indexing, query profiling, and read-replica strategies in PostgreSQL and MongoDB Atlas.
+* **High-Throughput Services**: Expanding from Python/`asyncio` and Node.js into **Go** and **Rust** for latency-sensitive backend services and CLI tooling.
+* **Event-Driven Architectures**: Message brokers (RabbitMQ, Kafka, Redis Streams) for decoupled background processing.
+* **Database Optimization**: Query profiling, indexing strategies, and read-replica patterns in PostgreSQL and MongoDB Atlas.
 
 ### Embedded Systems & Connected Hardware
-* **Real-Time Operating Systems (RTOS)**: Deepening FreeRTOS multitasking, queue management, and semaphores on ESP32-S3 and ESP32-C3 microcontrollers.
-* **Edge AI & TinyML**: Running quantized neural networks on edge microcontrollers using TensorFlow Lite for Microcontrollers (TFLite Micro).
-* **Wireless Mesh Networks**: Exploring ESP-NOW and BLE Mesh for multi-node sensor telemetry without centralized routers.
+* **Real-Time Operating Systems (RTOS)**: FreeRTOS multitasking, queues, and semaphores on ESP32-S3 / ESP32-C3.
+* **Edge AI & TinyML**: Quantized inference on microcontrollers via TensorFlow Lite Micro.
+* **Wireless Mesh Networks**: ESP-NOW and BLE Mesh for multi-node sensor telemetry.
 
 ---
 
 ## 4. Academic & Career Milestones
 
-* [ ] **Smart India Hackathon 2025 / 2026**: Lead team in national finals, focusing on AI-assisted hardware or public infrastructure software.
-* [ ] **Open-Source Contributions**: Contribute bug fixes, documentation, and feature additions to developer tools, CLI utilities, and AI orchestration frameworks.
-* [ ] **BCA Graduation (Class of 2027)**: Complete final-year capstone project at RCC Institute of Information Technology with high academic honors.
-* [ ] **Career Transition**: Step into a full-time role as a Software Engineer or AI Product Engineer building scalable, reliable distributed systems.
+* [ ] **Smart India Hackathon**: Build and pitch AI-assisted hardware or public-infrastructure software.
+* [ ] **Open-Source Contributions**: Contribute fixes and tooling improvements to developer CLI and AI orchestration libraries.
+* [ ] **BCA Graduation (Class of 2027)**: Complete final-year capstone project at RCC Institute of Information Technology.
+* [ ] **Career Transition**: Step into a full-time Software Engineer or AI Product Engineer role building reliable distributed systems.

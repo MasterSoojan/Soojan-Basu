@@ -1,121 +1,154 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
+import { CornerDownLeft, Layers, RotateCcw, X } from "lucide-react";
+import {
+  RECURSION_EVENT,
+  readRecursionDepth,
+  setRecursionDepth,
+} from "../hooks/useRecursionHref";
+
+const MAX_STACK_DEPTH = 8;
+
+function DrosteLayer({
+  level,
+  maxVisible,
+}: {
+  level: number;
+  maxVisible: number;
+}) {
+  if (level >= maxVisible) {
+    return (
+      <div className="droste-core">
+        <span>f({level})</span>
+      </div>
+    );
+  }
+  return (
+    <div className="droste-frame">
+      <div className="droste-mini-bar">
+        <span className="droste-dot" />
+        <span>SB. · depth={level}</span>
+      </div>
+      <DrosteLayer level={level + 1} maxVisible={maxVisible} />
+    </div>
+  );
+}
 
 /**
- * Easter egg recursion toast triggered when clicking the self-referential
- * "Portfolio ↗" link in the hero, footer, or Command Palette.
- *
- * Detects the redirect depth via ?recursion=<depth>.
- * After 20 redirects, triggers a RangeError: Maximum call stack size exceeded (Stack Overflow).
+ * Interactive Droste Call-Stack Visualizer triggered by the self-referential
+ * "Portfolio ↗" link or Command Palette. Updates ?recursion=<depth> seamlessly
+ * without full-page reloads and simulates Stack Overflow at depth >= 8.
  */
 export function RecursionToast() {
-  const [isOpen, setIsOpen] = useState(false);
   const [depth, setDepth] = useState(0);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const params = new URLSearchParams(window.location.search);
-    const recurseVal = parseInt(params.get("recursion") || "0", 10);
-
-    if (recurseVal > 0) {
-      setDepth(recurseVal);
-      setIsOpen(true);
-
-      if (recurseVal < 20) {
-        if (timerRef.current) clearTimeout(timerRef.current);
-        timerRef.current = setTimeout(() => {
-          setIsOpen(false);
-          const cleanUrl = window.location.pathname + window.location.hash;
-          window.history.replaceState({}, "", cleanUrl);
-        }, 10000);
-      }
-    }
-
+    const sync = () => setDepth(readRecursionDepth());
+    sync();
+    window.addEventListener(RECURSION_EVENT, sync);
+    window.addEventListener("popstate", sync);
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      window.removeEventListener(RECURSION_EVENT, sync);
+      window.removeEventListener("popstate", sync);
     };
   }, []);
 
-  if (!isOpen || depth === 0) return null;
+  if (depth === 0) return null;
 
-  const isStackOverflow = depth >= 20;
+  const isStackOverflow = depth >= MAX_STACK_DEPTH;
+  const visibleLayers = Math.min(depth, 5);
+  const frames = Array.from({ length: Math.min(depth, MAX_STACK_DEPTH) }, (_, i) => i + 1).reverse();
 
   function handleDismiss() {
-    setIsOpen(false);
-    const cleanUrl = window.location.pathname + window.location.hash;
-    window.history.replaceState({}, "", cleanUrl);
+    setRecursionDepth(0);
   }
 
   return (
     <aside
       role="alert"
       aria-live="assertive"
-      className={`recursion-toast ${isStackOverflow ? "is-overflow" : ""}`}
+      className={`recursion-toast droste-panel${isStackOverflow ? " is-overflow" : ""}`}
     >
       <div className="recursion-toast-content">
-        <div className="recursion-toast-icon" aria-hidden="true">
-          {isStackOverflow ? "💥" : "🔄"}
-        </div>
         <div className="recursion-toast-body">
-          <div className="eyebrow" style={{ marginBottom: "0.2rem" }}>
-            STACK FRAME #{depth}
+          <div className="droste-header-row">
+            <span className="eyebrow">
+              {isStackOverflow
+                ? `STACK OVERFLOW // DEPTH ${depth}`
+                : `CALL STACK // FRAME #${depth}`}
+            </span>
+            <button
+              type="button"
+              className="recursion-toast-close"
+              onClick={handleDismiss}
+              title="Close call stack"
+              aria-label="Dismiss recursion toast"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
           </div>
+
           <p className="recursion-toast-title">
             {isStackOverflow
               ? "RangeError: Maximum call stack size exceeded"
               : "And that, ladies and gentlemen, is recursion."}
           </p>
+
           <p className="recursion-toast-desc">
-            {isStackOverflow ? (
-              <>
-                <strong className="recursion-danger">Stack Overflow!</strong>{" "}
-                Call stack reached depth {depth} without encountering a base
-                case.
-              </>
-            ) : (
-              <>
-                You just redirected to the exact same page!{" "}
-                {depth > 1 ? (
-                  <span className="recursion-toast-highlight">
-                    (Stack frame depth #{depth}. Base case not found!)
-                  </span>
-                ) : (
-                  <span className="recursion-toast-highlight">
-                    (To understand recursion, one must first understand
-                    recursion.)
-                  </span>
-                )}
-              </>
-            )}
+            {isStackOverflow
+              ? `Portfolio.render() called itself ${depth} times without hitting a base case.`
+              : `portfolio() invoked portfolio() at depth #${depth}. Push another frame or unwind.`}
           </p>
-          {isStackOverflow && (
-            <div className="recursion-overflow-actions">
-              <a
-                href="/"
-                className="recursion-reset-btn"
-                onClick={handleDismiss}
+
+          <div className="droste-stage" aria-hidden="true">
+            <DrosteLayer level={1} maxVisible={visibleLayers} />
+          </div>
+
+          <ul className="callstack-trace" aria-label="Active call stack frames">
+            {frames.slice(0, 4).map((frameNum) => (
+              <li
+                key={frameNum}
+                className={frameNum === depth ? "is-top-frame" : undefined}
               >
-                Reset Call Stack (Pop frames) ↺
-              </a>
-            </div>
-          )}
+                <span>
+                  0x7f{String(frameNum).padStart(2, "0")} · renderPortfolio({frameNum})
+                </span>
+                <span>{frameNum === depth ? "ACTIVE" : "PAUSED"}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="droste-actions">
+            {!isStackOverflow && (
+              <button
+                type="button"
+                className="project-lab-btn"
+                onClick={() => setRecursionDepth(depth + 1)}
+              >
+                <Layers size={13} aria-hidden="true" />
+                <span>Recurse +1</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="mini-btn"
+              onClick={() => setRecursionDepth(depth - 1)}
+            >
+              <CornerDownLeft size={12} aria-hidden="true" />
+              <span>Pop frame</span>
+            </button>
+            <button
+              type="button"
+              className={
+                isStackOverflow ? "recursion-reset-btn" : "mini-btn"
+              }
+              onClick={handleDismiss}
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+              <span>{isStackOverflow ? "Unwind Base Case" : "Reset"}</span>
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          className="recursion-toast-close"
-          onClick={handleDismiss}
-          title="Close notification"
-          aria-label="Dismiss recursion toast"
-        >
-          ✕
-        </button>
       </div>
-      {!isStackOverflow && (
-        <div className="recursion-progress-track">
-          <div className="recursion-progress-bar" />
-        </div>
-      )}
     </aside>
   );
 }

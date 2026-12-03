@@ -1,100 +1,51 @@
-# Soojan Basu — Developer Portfolio
+# Soojan Basu — Developer Portfolio (`Precision Engineering Lab`)
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-soojan--basu.netlify.app-00C7B7?style=for-the-badge&logo=netlify&logoColor=white)](https://soojan-basu.netlify.app/)
 [![React](https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.1-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
-[![Accessibility](https://img.shields.io/badge/WCAG%202.1-AA%2FAAA-green?style=for-the-badge&logo=w3c&logoColor=white)](https://www.w3.org/WAI/standards-guidelines/wcag/)
+[![Accessibility](https://img.shields.io/badge/WCAG%202.1-AA-green?style=for-the-badge&logo=w3c&logoColor=white)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 
-A high-performance, accessible, and beautifully crafted personal engineering portfolio. Built with a tunable blue-green HSL design system, zero external third-party requests, and strict bundle size performance budgets.
+An interactive, accessibility-first developer portfolio designed around a **Precision Engineering Lab & Kinetic Bento** aesthetic, with dual **Obsidian Lab** (dark) and **Draftsman Paper** (light) themes, self-hosted variable typography, and zero runtime third-party requests.
 
 🌐 **Production Deployment**: **[https://soojan-basu.netlify.app/](https://soojan-basu.netlify.app/)**
 
 ---
 
-## ✨ Highlights & Architecture
+## ✨ Highlights & Interactive Features
 
-* **Structured Deliverables Grid**: The AI Product internship experience is organized into a scannable 2-column architecture grid covering *Competitive Analysis Pipelines*, *Concurrent Async Scoring*, *Multi-Engine Fallbacks*, *Custom Full-Stack CMS*, and *AWS Edge Cloud Delivery*.
-* **Tunable HSL Design System**: Procedural palette anchored on `--hue-blue: 216` and `--hue-green: 168`. Light mode is softened to a calming silver-slate surface (`hsl(216, 20%, 89%)`) to eliminate harsh white glare while preserving $> 11:1$ typographic contrast.
-* **Floating Command-Bar Navbar**: Glassmorphic floating island dock with tactile pill links, glowing wordmark accent, smooth hover states, and keyboard-trapped mobile drawer.
-* **Zero External Network Dependencies**: All fonts, SVGs, and resume documents are self-hosted and bundled locally. Zero CDNs, tracker scripts, or external telemetry.
-* **Strict Performance Budgets**:
-  * Decoded CSS: **29.94 kB** (strict budget $\le$ 30 KiB)
-  * Decoded JavaScript: **211.74 kB** (strict budget $\le$ 250 KiB)
-  * Third-party requests: **0**
-* **Accessibility First**: Axe WCAG 2.1 AA/AAA compliant across light/dark modes and mobile/desktop viewports, featuring accessible skip navigation and `@media (prefers-reduced-motion: reduce)` support.
-
----
-
-## 📚 In-Depth Documentation
-
-Comprehensive technical documentation is organized in the [`docs/`](docs/) directory:
-
-| Document | Description |
-| :--- | :--- |
-| **[System Architecture](docs/architecture.md)** | Architectural principles, component hierarchy, zero-flash theme engine, and HSL tokens. |
-| **[Technology Stack](docs/tech_stack.md)** | Complete dependency breakdown, performance budgets, and project layout. |
-| **[Mastering GitHub Actions](docs/github_actions.md)** | **Deep-dive CI/CD handbook**: workflow triggers, caching, concurrency, security, and production YAML pipelines. |
-| **[Developer Workflow](docs/workflow.md)** | Operational guide covering branch management, resume syncing, photo/link customization, and Netlify deployment. |
-| **[Future Plans & Roadmap](docs/future_plans.md)** | Planned portfolio upgrades, project links backlog, technical goals, and career milestones. |
+* **Switchable `2D Mesh` / `3D Core` Hero Topology**: Toggle the hero backdrop live between a cursor-reactive 2D PCB/neural node field and a 3D perspective neural + hardware orbital lattice, paired with a domain focus switcher (`All Systems`, `AI Pipelines`, `Full-Stack Web`, `Embedded & BLE`).
+* **6 Interactive Engineering Architecture Labs**: Click any project or internship system to inspect layer nodes and run live interactive simulations:
+  * *Humanize AI Pipeline*: Concurrent `asyncio` evaluation with timeout fault injection, secondary LLM fallback, and deterministic scoring.
+  * *VRCookiez*: Supabase Auth & Postgres Row-Level Security (`RLS`) role simulator.
+  * *Smart Safety Beacon*: Live `MAX30102` PPG waveform, `BME680` AQI sliders, `SSD1306` OLED preview, and physical SOS alert.
+  * *PID Line-Follower*: Real-time `Kp` / `Ki` / `Kd` closed-loop steering step-response curve.
+  * *DisasterReady* & *Credify*: Interactive preparedness drill and MySQL 3NF verification/fraud audit simulator.
+* **Global `⌘K` / `Ctrl+K` Command Palette**: Jump to any section, open any interactive lab, copy email, print a 1-page resume (`@media print`), toggle themes, or launch the **Droste Call-Stack Visualizer** (`Portfolio ↗` recursion Easter egg with nested frames and depth-8 stack overflow unwind).
+* **Zero Runtime External Requests**: Self-hosted `Space Grotesk`, `Inter`, and `JetBrains Mono` variable `.woff2` fonts via `@fontsource-variable/*`, bundled alongside local SVGs and `public/Soojan_Basu_Resume.pdf`.
+* **Verified Accessibility & Quality**: **23 Playwright E2E tests** including `@axe-core/playwright` WCAG 2.1 AA audits across `375px` and `1440px` viewports, reduced-motion support, and no-JS resume fallback.
 
 ---
 
-## 🚀 Quick Start
+## 📚 Documentation
 
-### Prerequisites
-* **Node.js**: `v24 LTS` (recommended via nvm: `nvm use`).
-* **npm**: `v10+`.
+* **[System Architecture](docs/architecture.md)** — Component tree, zero-flash theme engine, design tokens, and accessibility contracts.
+* **[Technology Stack](docs/tech_stack.md)** — Dependencies, production bundle budgets (`<= 320 KiB` JS, `<= 65 KiB` CSS), and file layout.
+* **[Mastering GitHub Actions](docs/github_actions.md)** — Reference CI/CD triggers, caching, and bundle budget pipelines.
+* **[Developer Workflow](docs/workflow.md)** — Branch strategy, resume synchronization, and Netlify deployment.
+* **[Future Plans & Roadmap](docs/future_plans.md)** — Completed milestones, DevOps backlog, and technical goals.
+
+---
+
+## 🚀 Quick Start & Verification
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/MasterSoojan/Soojan-Basu.git
-cd Soojan-Basu
-
-# 2. Install dependencies cleanly
 npm ci
-
-# 3. Start local development server
 npm run dev
-```
 
-Visit [http://localhost:5173](http://localhost:5173) in your browser.
-
----
-
-## 🧪 Verification & Quality Commands
-
-```bash
-# Fast static analysis (< 35ms)
+# Verification suite
 npm run lint
-
-# Compile-time TypeScript validation
 npm run typecheck
-
-# Production build & tree-shaking
 npm run build
-
-# Preview production build locally on port 4173
-npm run preview
-
-# Run full end-to-end Playwright & Axe accessibility suite (18 tests)
-npm test
-
-# Run full pipeline audit (lint + typecheck + build + test)
-npm run check
+PLAYWRIGHT_USE_PRODUCTION=true npm test
 ```
-
----
-
-## 🔄 Deployment
-
-The repository is configured with **continuous deployment** via Netlify:
-* Pushing to `main` automatically triggers a build (`npm run build`).
-* Output directory `dist/` is deployed to Netlify's global edge network.
-* Live at: **[https://soojan-basu.netlify.app/](https://soojan-basu.netlify.app/)**
-
----
-
-## 📄 License & Content
-
-Portfolio content, project contributions, and resume information are property of **Soojan Basu**. Source code structure is open for reference.

@@ -1,12 +1,14 @@
 /** @jsxImportSource react */
 // Preserve React JSX when this component is imported by the Node-side renderer
 // test; Playwright otherwise rewrites JSX into its own component descriptors.
-import { ArrowUpRight, Download, Cpu, Layers, Sparkles, Terminal } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Box, Download, Cpu, Layers, Sparkles, Terminal } from "lucide-react";
 import { profile, education, experience } from "../content/portfolio";
 import { domainConfigs } from "../content/labs";
 import type { DomainFocus, LabId } from "../content/labs";
-import { useRecursionHref } from "../hooks/useRecursionHref";
 import { BentoPanel } from "./BentoPanel";
+import { CyberCore3DCanvas } from "./CyberCore3DCanvas";
+import { ExternalProfiles } from "./ExternalProfiles";
 import { ReactiveTopologyCanvas } from "./ReactiveTopologyCanvas";
 
 type HeroProps = {
@@ -16,15 +18,15 @@ type HeroProps = {
 };
 
 /**
- * Precision Engineering Lab hero bento combining cursor-reactive topology canvas,
- * interactive domain focus switcher, framed portrait badge, and telemetry facts.
+ * Precision Engineering Lab hero bento combining a switchable 2D PCB / 3D Neural-Core
+ * topology canvas, interactive domain focus switcher, framed portrait badge, and telemetry facts.
  */
 export function Hero({
   activeDomain = "all",
   onSelectDomain,
   onOpenLab,
 }: HeroProps) {
-  const recursionHref = useRecursionHref();
+  const [canvasMode, setCanvasMode] = useState<"2d" | "3d">("2d");
   const currentDomain =
     domainConfigs.find((item) => item.id === activeDomain) ?? domainConfigs[0];
 
@@ -37,7 +39,11 @@ export function Hero({
       aria-labelledby="hero-title"
       reticles
     >
-      <ReactiveTopologyCanvas />
+      {canvasMode === "3d" ? (
+        <CyberCore3DCanvas />
+      ) : (
+        <ReactiveTopologyCanvas />
+      )}
 
       <div className="hero-main">
         <div className="hero-telemetry-bar">
@@ -48,6 +54,29 @@ export function Hero({
           <span className="coord-pill">
             22.5726°N · 88.3639°E · {profile.location}
           </span>
+          <div
+            className="canvas-mode-switch"
+            role="group"
+            aria-label="Hero backdrop visualization mode"
+          >
+            <button
+              type="button"
+              className="canvas-mode-btn"
+              aria-pressed={canvasMode === "2d"}
+              onClick={() => setCanvasMode("2d")}
+            >
+              2D Mesh
+            </button>
+            <button
+              type="button"
+              className="canvas-mode-btn"
+              aria-pressed={canvasMode === "3d"}
+              onClick={() => setCanvasMode("3d")}
+            >
+              <Box size={11} aria-hidden="true" />
+              <span>3D Core</span>
+            </button>
+          </div>
         </div>
 
         <div className="hero-headline-block">
@@ -59,9 +88,20 @@ export function Hero({
         </div>
 
         <div className="domain-switcher-wrap">
-          <span className="domain-switcher-label">
-            Filter lab telemetry focus
-          </span>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.65rem" }}>
+            <span className="domain-switcher-label">
+              Filter lab telemetry focus
+            </span>
+            {activeDomain !== "all" && (
+              <a
+                href="#projects"
+                className="eyebrow"
+                style={{ textDecoration: "none", fontSize: "0.7rem" }}
+              >
+                Jump to highlighted projects ↓
+              </a>
+            )}
+          </div>
           <div
             className="domain-switcher"
             role="group"
@@ -104,19 +144,7 @@ export function Hero({
         </div>
 
         <div className="social-links">
-          <a href={profile.github} target="_blank" rel="noreferrer">
-            GitHub ↗
-          </a>
-          <a
-            href={recursionHref}
-            title="Portfolio website (Recursion demo)"
-            aria-label="Portfolio link (Recursion demonstration)"
-          >
-            Portfolio ↗
-          </a>
-          <a href={profile.linkedin} target="_blank" rel="noreferrer">
-            LinkedIn ↗
-          </a>
+          <ExternalProfiles />
           <a href={`mailto:${profile.email}`}>Email me ↗</a>
         </div>
       </div>

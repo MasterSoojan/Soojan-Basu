@@ -86,27 +86,27 @@ export function BleBeaconSim() {
   return (
     <div className="sim-stage">
       <div className="sim-controls-row">
-        <label className="font-mono-tech" style={{ fontSize: "0.78rem" }}>
+        <label className="font-mono-tech sim-range-label">
           Heart Rate (MAX30102): <strong>{bpm} BPM</strong>
           <input
             type="range"
+            className="sim-range-input"
             min={42}
             max={160}
             value={bpm}
             onChange={(e) => setBpm(Number(e.target.value))}
-            style={{ display: "block", width: "180px" }}
           />
         </label>
 
-        <label className="font-mono-tech" style={{ fontSize: "0.78rem" }}>
+        <label className="font-mono-tech sim-range-label">
           Air Quality (BME680): <strong>{aqi} AQI</strong>
           <input
             type="range"
+            className="sim-range-input"
             min={15}
             max={300}
             value={aqi}
             onChange={(e) => setAqi(Number(e.target.value))}
-            style={{ display: "block", width: "180px" }}
           />
         </label>
 

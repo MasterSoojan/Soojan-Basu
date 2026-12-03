@@ -48,7 +48,7 @@ export function Skills({ activeDomain = "all" }: SkillsProps) {
         {normalizedQuery && (
           <button
             type="button"
-            className="chess-mini-btn"
+            className="mini-btn"
             onClick={() => setQuery("")}
           >
             Clear filter

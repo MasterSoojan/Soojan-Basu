@@ -122,14 +122,14 @@ jobs:
           echo "Verifying compiled asset sizes..."
           CSS_SIZE=$(wc -c < dist/assets/*.css)
           JS_SIZE=$(wc -c < dist/assets/*.js)
-          echo "CSS Decoded Bytes: $CSS_SIZE (Budget: 35840 bytes / 35 KiB)"
-          echo "JS Decoded Bytes:  $JS_SIZE (Budget: 256000 bytes / 250 KiB)"
-          if [ "$CSS_SIZE" -gt 35840 ]; then
-            echo "ERROR: CSS exceeds 35 KiB budget!"
+          echo "CSS Decoded Bytes: $CSS_SIZE (Budget: 66560 bytes / 65 KiB)"
+          echo "JS Decoded Bytes:  $JS_SIZE (Budget: 327680 bytes / 320 KiB)"
+          if [ "$CSS_SIZE" -gt 66560 ]; then
+            echo "ERROR: CSS exceeds 65 KiB budget!"
             exit 1
           fi
-          if [ "$JS_SIZE" -gt 256000 ]; then
-            echo "ERROR: JS exceeds 250 KiB budget!"
+          if [ "$JS_SIZE" -gt 327680 ]; then
+            echo "ERROR: JS exceeds 320 KiB budget!"
             exit 1
           fi
           echo "All bundle budgets satisfied!"

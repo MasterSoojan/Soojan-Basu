@@ -91,7 +91,13 @@ export type LabSpec = {
   code: string;
   title: string;
   subtitle: string;
-  kind: "ai-sim" | "ble-sim" | "pid-sim" | "arch";
+  kind:
+    | "ai-sim"
+    | "ble-sim"
+    | "pid-sim"
+    | "vrcookiez-sim"
+    | "credify-sim"
+    | "disaster-sim";
   nodes: ArchitectureNode[];
 };
 
@@ -220,7 +226,7 @@ export const labSpecs: Record<LabId, LabSpec> = {
     title: "Commercial E-Commerce & Admin Architecture",
     subtitle:
       "Responsive React + Vite storefront backed by Supabase Postgres/Storage/Auth and Vercel Edge delivery.",
-    kind: "arch",
+    kind: "vrcookiez-sim",
     nodes: [
       {
         id: "storefront",
@@ -262,7 +268,7 @@ export const labSpecs: Record<LabId, LabSpec> = {
     title: "Modular Preparedness & Interactive Games",
     subtitle:
       "DRY/KISS refactored React + Node.js learning platform combining educational modules with interactive drills.",
-    kind: "arch",
+    kind: "disaster-sim",
     nodes: [
       {
         id: "modules",
@@ -296,7 +302,7 @@ export const labSpecs: Record<LabId, LabSpec> = {
     title: "Trust Verification & Fraud Alert Pipeline",
     subtitle:
       "Cross-platform web + Kotlin Android security flow backed by normalized MySQL tables and Supabase.",
-    kind: "arch",
+    kind: "credify-sim",
     nodes: [
       {
         id: "scan",

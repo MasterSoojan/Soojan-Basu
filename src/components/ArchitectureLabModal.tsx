@@ -4,7 +4,10 @@ import { labSpecs } from "../content/labs";
 import type { LabId } from "../content/labs";
 import { AiPipelineSim } from "./labs/AiPipelineSim";
 import { BleBeaconSim } from "./labs/BleBeaconSim";
+import { CredifyVerifySim } from "./labs/CredifyVerifySim";
+import { DisasterDrillSim } from "./labs/DisasterDrillSim";
 import { PidSteeringSim } from "./labs/PidSteeringSim";
+import { VrcookiezFlowSim } from "./labs/VrcookiezFlowSim";
 
 const orderedLabIds: LabId[] = [
   "ai-product",
@@ -139,6 +142,9 @@ export function ArchitectureLabModal({
         {spec.kind === "ai-sim" && <AiPipelineSim />}
         {spec.kind === "ble-sim" && <BleBeaconSim />}
         {spec.kind === "pid-sim" && <PidSteeringSim />}
+        {spec.kind === "vrcookiez-sim" && <VrcookiezFlowSim />}
+        {spec.kind === "credify-sim" && <CredifyVerifySim />}
+        {spec.kind === "disaster-sim" && <DisasterDrillSim />}
       </div>
     </div>
   );

@@ -1,19 +1,66 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { MouseEvent } from "react";
+
+export const RECURSION_EVENT = "portfolio:recursion";
+
+export function readRecursionDepth(): number {
+  if (typeof window === "undefined") return 0;
+  const params = new URLSearchParams(window.location.search);
+  const parsed = parseInt(params.get("recursion") || "0", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+export function setRecursionDepth(nextDepth: number) {
+  if (typeof window === "undefined") return;
+  const cleanPath = window.location.pathname + window.location.hash;
+  const nextUrl = nextDepth > 0 ? `/?recursion=${nextDepth}` : cleanPath;
+  window.history.pushState({}, "", nextUrl);
+  window.dispatchEvent(new CustomEvent(RECURSION_EVENT));
+}
 
 /**
- * Hook to get the next recursion URL for the "Portfolio ↗" navigation link.
- * Reads the current ?recursion query parameter from the URL and returns the incremented query URL.
+ * Shared hook synchronizing ?recursion=<depth> across in-place pushState
+ * transitions and browser back/forward navigation.
  */
-export function useRecursionHref(): string {
-  const [href, setHref] = useState("/?recursion=1");
+export function useRecursionState() {
+  const [depth, setDepth] = useState(0);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const current = parseInt(params.get("recursion") || "0", 10);
-      setHref(`/?recursion=${current + 1}`);
-    }
+    const sync = () => setDepth(readRecursionDepth());
+    sync();
+    window.addEventListener(RECURSION_EVENT, sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener(RECURSION_EVENT, sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, []);
 
-  return href;
+  const recurseDeeper = useCallback(() => {
+    setRecursionDepth(readRecursionDepth() + 1);
+  }, []);
+
+  const handleLinkClick = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
+      event.preventDefault();
+      recurseDeeper();
+    },
+    [recurseDeeper],
+  );
+
+  return {
+    depth,
+    nextHref: `/?recursion=${depth + 1}`,
+    recurseDeeper,
+    handleLinkClick,
+  };
 }
